@@ -1,0 +1,26 @@
+# RIWI Asistencia · Trayecto 2
+
+Proyecto de análisis de datos con 30 coders ficticios de tres clanes y 12 sesiones conjuntas al mediodía. El periodo va del 23 de noviembre al 18 de diciembre de 2026. Los datos son simulados, incluso para fechas futuras. No representan el desempeño de personas reales.
+
+## Semana 1 · Base de datos
+
+En [semana-1](semana-1) están las tablas CSV en UTF-8 con encabezados. Importa cada archivo en una pestaña del mismo nombre. Las fechas están en formato AAAA-MM-DD y las horas en formato de 24 horas. Los identificadores se conservan como texto.
+
+- **Coders** enlaza CoderID con nombre ficticio, clan, cohorte, jornada, ruta y estado. La jornada identifica el grupo habitual.
+- **Clanes** identifica al líder ficticio y la jornada. **Sesiones** define fecha y hora de las actividades compartidas.
+- **Asistencias** registra una única fila por pareja de sesión y coder. Fecha y sesión coinciden. Clan, jornada y ruta permiten analizar los resultados sin duplicar registros.
+- **Catalogos** contiene los valores admitidos. **Pruebas** contiene cinco ejemplos separados de la base para no contar dos veces una sesión.
+
+Los estados y los retrasos se simularon con una semilla fija (47) y se guardaron como valores. Las ausencias son más probables en cuatro perfiles y la tardanza es más probable en Turing los lunes. Estas diferencias son parte del ejercicio.
+
+## Resultados
+
+Indicador | Valor | Cálculo
+---|---:|---
+Asistencia | 87,22 % | 314 presentes o tardíos / 360
+Puntualidad | 69,17 % | 249 presentes / 360
+Retraso medio | 16,92 min | 1100 minutos / 65 tardanzas
+Ausencias | 33 | Solo estado Ausente
+Excusas | 13 | Incluidas en el denominador
+
+La hoja de cálculo privada conserva las fórmulas, validaciones y tabla dinámica. Los CSV son copias de los valores para trabajar sin acceso a esa cuenta.
