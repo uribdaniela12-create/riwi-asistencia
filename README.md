@@ -24,3 +24,12 @@ Ausencias | 33 | Solo estado Ausente
 Excusas | 13 | Incluidas en el denominador
 
 La hoja de cálculo privada conserva las fórmulas, validaciones y tabla dinámica. Los CSV son copias de los valores para trabajar sin acceso a esa cuenta.
+
+
+Consulta la [guía de captura](semana-1/Guia.md) para conectar Google Forms. La copia Excel incluye fórmulas y validaciones.
+
+## Semana 2 · Tablero
+
+Descarga el repositorio, extrae el ZIP y abre **semana-2/index.html**. Conserva datos.js en la misma carpeta. La página Resumen permite filtrar y comparar periodos. Coders en seguimiento muestra los casos con tres ausencias o más.
+
+La [guía del informe](semana-2/Looker.md) detalla el análisis y la configuración de Looker Studio. Para renovar la copia local, agrega Actualizar.gs al proyecto de Apps Script vinculado a Sheets, ejecuta exportarTablero y descarga el archivo indicado en el registro. Sustituye el archivo datos.js y recarga el tablero. Usa únicamente datos ficticios.

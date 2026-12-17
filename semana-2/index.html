@@ -1,0 +1,71 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RIWI · Asistencia</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#122d40;font:15px system-ui}main{max-width:1180px;margin:auto;padding:24px}header,nav,.filters,.cards,.grid{display:flex;gap:14px;flex-wrap:wrap;align-items:center}header{justify-content:space-between}h1{margin:4px 0;font-size:32px;letter-spacing:-1px}small,label,p{color:#466173}small{font-size:13px}button,select,input{font:inherit;color:inherit;border:1px solid #cad7de;border-radius:8px;padding:9px;background:white;cursor:pointer}button:hover,button[aria-pressed=true]{background:#113c4a;color:white}label{font-size:13px;flex:auto}select,input{display:block;width:100%;margin-top:5px}.filters{align-items:end;margin:24px 0 12px}section,article{background:white;border:1px solid #dde6ec;border-radius:15px;padding:18px;min-width:0}article{flex:1 1 200px;border-top:4px solid #00786f}strong{display:block;font-size:29px;margin:6px 0}h2{font-size:17px;margin:0 0 14px}.grid{align-items:stretch;margin:16px 0}.grid section{flex:1 1 285px}.bar{display:grid;grid-template-columns:82px 1fr 52px;align-items:center;width:100%;gap:6px;font-size:13px;text-align:left;padding:7px 0;border:none}.bar i{background:#e8eff2;border-radius:5px;overflow:hidden}.bar b{display:block;height:12px;background:#00877c}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #e0e9ef;font-size:14px}th{background:#f0f6f7}.scroll{overflow:auto}.note{background:#d9f3ee;padding:14px;border-radius:10px;color:#10493f}.muted{font-size:13px}svg{width:100%;max-height:170px}svg a{cursor:pointer}svg a:hover circle{fill:#111} [hidden]{display:none!important}
+@media(max-width:620px){main{padding:12px}article{flex-basis:135px;padding:12px}.cards{gap:8px}strong{font-size:24px}nav{gap:5px}button{font-size:13px}}
+</style><main>
+<header><div><small>RIWI &nbsp; / &nbsp; COHORTE 8 &nbsp; · &nbsp; DATOS SIMULADOS</small><h1>Asistencia y permanencia</h1></div><nav><button id="general">Resumen</button><button id="alertas">Coders en seguimiento</button></nav></header>
+<div class="filters"><label>Desde<input id="desde" type="date"></label><label>Hasta<input id="hasta" type="date"></label><label>Clan<select id="clan"></select></label><label>Jornada<select id="jornada"></select></label><label>Ruta<select id="ruta"></select></label><label>Día<select id="dia"></select></label><button id="reset">Restablecer</button></div>
+<p class="muted" id="info" aria-live="polite"></p>
+<div id="panel"><div class="cards" id="tarjetas"></div>
+<div class="grid"><section><h2>Asistencia semanal</h2><div id="linea"></div></section><section><h2 id="tituloClan"></h2><div id="clanes"></div></section><section><h2 id="tituloDia"></h2><div id="dias"></div></section></div>
+<p class="note" id="hallazgo"></p></div>
+<section><h2 id="titulo"></h2><div class="scroll"><table><thead><tr><th>Coder</th><th>Clan</th><th>Jornada</th><th>Ruta</th><th>Ausencias</th><th>Retraso (min)</th><th>Estado</th></tr></thead><tbody id="detalle"></tbody></table></div></section>
+<p class="muted">Selecciona un punto o una barra para filtrar. El seguimiento comienza con tres ausencias en el intervalo elegido. El color indica intensidad. Los datos corresponden a una simulación de cuatro semanas.</p>
+</main><script src="datos.js"></script><script>
+const el=id=>document.getElementById(id), fechas=['desde','hasta'], filtros={clan:8,jornada:11,ruta:12,dia:9}
+const coders=new Map(personas.map(p=>[p[0],p]))
+const datos=filas.map(r=>{const p=coders.get(r[3]);return {...r,8:p[2],11:p[4],12:p[5]}})
+const fecha=n=>new Date(n).toISOString().slice(0,10), ms=86400000
+const num=n=>n==null?'—':n.toLocaleString('es-CO',{maximumFractionDigits:2})
+const tasa=a=>a.length?100*a.reduce((s,r)=>s+r[10],0)/a.length:null
+function indicadores(a){
+ const tarde=a.filter(r=>r[4]==='Tarde')
+ return [tasa(a),a.length?100*a.filter(r=>r[4]==='Presente').length/a.length:null,tarde.length?tarde.reduce((s,r)=>s+r[6],0)/tarde.length:null,a.filter(r=>r[4]==='Ausente').length]
+}
+let alerta=false
+for(const [id,k] of Object.entries(filtros)){
+ el(id).add(new Option('Todos',''))
+ for(const v of [...new Set(datos.map(r=>r[k]))].sort())el(id).add(new Option(v,v))
+ el(id).onchange=actualizar
+}
+for(const id of fechas)el(id).onchange=actualizar
+function reiniciar(){el('desde').value=datos[0][1];el('hasta').value=datos.at(-1)[1];for(const id in filtros)el(id).value='';actualizar()}
+el('reset').onclick=reiniciar
+el('general').onclick=()=>{alerta=false;actualizar()}
+el('alertas').onclick=()=>{alerta=true;actualizar()}
+function barras(a,id,dest,titulo){
+ const k=filtros[id], g=[...new Set(a.map(r=>r[k]))].map(v=>[v,tasa(a.filter(r=>r[k]===v))]).sort((a,b)=>a[1]-b[1])
+ el(titulo).textContent=g.length>1?'Menor asistencia · '+g[0][0]:'Asistencia por '+id
+ el(dest).replaceChildren()
+ for(const [v,t] of g){const b=document.createElement('button');b.className='bar';b.innerHTML=v+'<i><b style="width:'+t+'%"></b></i>'+num(t)+'%';b.onclick=()=>{el(id).value=el(id).value?'':v;actualizar()};el(dest).append(b)}
+ return g[0]?.[0]
+}
+function tendencia(a){
+ const semanas=new Map()
+ for(const r of a){const f=new Date(r[1]),lunes=fecha(+f-((f.getUTCDay()+6)%7)*ms);if(!semanas.has(lunes))semanas.set(lunes,[]);semanas.get(lunes).push(r)}
+ const pts=[...semanas].map(([f,v],i)=>({f,x:semanas.size===1?160:36+i*248/(semanas.size-1),y:132-tasa(v),t:tasa(v)}))
+ el('linea').innerHTML='<svg viewBox="0 0 320 162" aria-label="Asistencia por semana desde el lunes"><path d="M15 32H305M15 132H305" stroke="#dee8ed"/><polyline fill="none" stroke="#00786f" stroke-width="3" points="'+pts.map(p=>p.x+','+p.y).join(' ')+'"/>'+pts.map(p=>'<a href="#" data-fecha="'+p.f+'"><circle cx="'+p.x+'" cy="'+p.y+'" r="6" fill="#00786f"/><text text-anchor="middle" x="'+p.x+'" y="'+(p.y-13)+'" font-size="13">'+num(p.t)+'%</text><text text-anchor="middle" x="'+p.x+'" y="152" font-size="12">'+p.f.slice(5)+'</text></a>').join('')+'</svg>'
+ el('linea').querySelectorAll('a').forEach(b=>b.onclick=e=>{e.preventDefault();const f=b.dataset.fecha;el('desde').value=f;el('hasta').value=fecha(Date.parse(f)+6*ms);actualizar()})
+}
+function actualizar(){
+ const inicio=Date.parse(el('desde').value),fin=Date.parse(el('hasta').value),dur=fin-inicio+ms
+ const base=datos.filter(r=>Object.entries(filtros).every(([id,k])=>!el(id).value||el(id).value===r[k]))
+ const rango=(x,y)=>base.filter(r=>Date.parse(r[1])>=x&&Date.parse(r[1])<=y)
+ const a=rango(inicio,fin),prev=rango(inicio-dur,inicio-ms)
+ el('general').setAttribute('aria-pressed',!alerta);el('alertas').setAttribute('aria-pressed',alerta)
+ el('panel').hidden=alerta||!a.length
+ el('info').textContent=a.length?a.length+' registros · '+new Set(a.map(r=>r[3])).size+' coders · '+(prev.length?'Comparación con '+fecha(inicio-dur)+' a '+fecha(inicio-ms)+' ('+prev.length+' registros disponibles)':'Sin datos del periodo anterior'):'Sin datos. Revisa las fechas y los filtros.'
+ const antes=indicadores(prev)
+ el('tarjetas').innerHTML=indicadores(a).map((v,i)=>{
+ const delta=prev.length&&v!=null&&antes[i]!=null?v-antes[i]:null
+ return '<article>'+['Asistencia','Puntualidad','Retraso medio','Ausencias'][i]+'<strong>'+num(v)+(v==null?'':i<2?' %':i===2?' min':'')+'</strong><small>'+(delta==null?'Sin comparación':(delta>0?'+':'')+num(delta)+(i<2?' puntos porcentuales':i===2?' minutos':' ausencias'))+'</small></article>'}).join('')
+ const c=barras(a,'clan','clanes','tituloClan'),d=barras(a,'dia','dias','tituloDia')
+ tendencia(a)
+ const t=a.filter(r=>r[4]==='Tarde')
+ el('hallazgo').textContent=t.length+' llegadas tarde de '+new Set(t.map(r=>r[3])).size+' coders. Revisar la asistencia de '+c+' y los registros del día '+d+' antes de definir apoyos.'
+ let filasVisibles=personas.map(([id,nombre,c,,j,r])=>{const v=a.filter(x=>x[3]===id);return {id,nombre,c,j,r,n:v.length,aus:indicadores(v)[3],min:v.reduce((s,x)=>s+Number(x[6]),0)}}).filter(p=>p.n&&(!alerta||p.aus>=3)).sort((a,b)=>b.aus-a.aus||b.min-a.min)
+ el('titulo').textContent=(alerta?'Coders en seguimiento':'Detalle por coder')+' · '+filasVisibles.length
+ el('detalle').innerHTML=filasVisibles.map(p=>'<tr><td>'+p.id+' · '+p.nombre+'</td><td>'+p.c+'</td><td>'+p.j+'</td><td>'+p.r+'</td><td style="background:rgba(231,138,52,'+Math.min(.6,p.aus*.13)+')">'+p.aus+'</td><td style="background:rgba(0,135,124,'+Math.min(.48,p.min/200)+')">'+p.min+'</td><td>'+(p.aus>=3?'Seguimiento':'Sin alerta')+'</td></tr>').join('')||'<tr><td colspan="7">Sin coincidencias</td></tr>'
+}
+reiniciar()
+</script></html>
