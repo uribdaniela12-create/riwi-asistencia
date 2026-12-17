@@ -1,5 +1,13 @@
 # RIWI Asistencia · Trayecto 2
 
+## Informe y captura verificados
+
+[Abrir el informe de Data Studio](https://datastudio.google.com/reporting/26c5c9ad-9d98-410e-b575-dc5c5ea9b999/page/tEnnC) con una cuenta autorizada. El informe usa credenciales de lector y requiere acceso a los datos de origen.
+
+- **Semana 1.** Google Forms registró cinco respuestas de prueba en la pestaña «Respuestas de formulario 1». La base de indicadores conserva sus 360 registros.
+- **Semana 2.** En «Resumen» se pueden filtrar los resultados por periodo, clan, jornada y ruta. Del 14 al 20 de diciembre de 2026 se verificaron 88,89 % de asistencia, 67,78 % de puntualidad, 14,79 minutos de retraso medio y 8 ausencias. Restablece los filtros para consultar el periodo completo.
+- **Seguimiento.** La segunda página muestra tres coders con al menos tres ausencias en el periodo completo. C010 y C019 acumulan cuatro cada uno y C028 acumula tres.
+
 Proyecto de análisis de datos con 30 coders ficticios de tres clanes y 12 sesiones conjuntas al mediodía. El periodo va del 23 de noviembre al 18 de diciembre de 2026. Los datos son simulados, incluso para fechas futuras. No representan el desempeño de personas reales.
 
 ## Semana 1 · Base de datos
